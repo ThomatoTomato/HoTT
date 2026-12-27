@@ -64,20 +64,20 @@ Definition Build_IsCatPushout' {A : Type} `{Is1Cat A} {a b c : A}
        f g cat_po cat_po_in1 cat_po_in2 cat_po_glue catie_cat_po_rec_inv.
 
 Class CatPushout {A : Type} `{Is1Cat A} {a b c : A} (f : a $-> b) (g : a $-> c)
-  := cat_pushout : CatPullback (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
+  := catpushout : CatPullback (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
 
 Definition cat_po {A : Type} `{Is1Cat A} {a b c : A} (f : a $-> b) (g : a $-> c)
   `{!CatPushout f g} : A
-  := cat_pushout.(cat_pb (A:=A^op) (a:=b) (b:=c) (c:=a) f g).
+  := catpushout.(cat_pb (A:=A^op) (a:=b) (b:=c) (c:=a) f g).
 
-Arguments cat_po {A IsGraph Is2Graph Is01Cat H a b c} f g {cat_pushout} : rename.
+Arguments cat_po {A IsGraph Is2Graph Is01Cat H a b c} f g {catpushout} : rename.
 
 Instance cat_ispo {A : Type} `{Is1Cat A} {a b c : A} (f : a $-> b) (g : a $-> c)
   `{!CatPushout f g}
   : IsCatPushout f g (cat_po f g)
-  := cat_pushout.(cat_ispb).
+  := catpushout.(cat_ispb).
 
-Arguments cat_ispo {A IsGraph Is2Graph Is01Cat H a b c} f g {cat_pushout} : rename.
+Arguments cat_ispo {A IsGraph Is2Graph Is01Cat H a b c} f g {catpushout} : rename.
 
 Definition Build_CatPushout' {A : Type} `{Is1Cat A} {a b c : A}
   (f : a $-> b) (g : a $-> c) (cat_po : A) (cat_ispo : IsCatPushout f g cat_po)

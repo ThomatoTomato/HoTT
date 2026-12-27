@@ -53,22 +53,22 @@ Instance catie_cat_coeq_rec_inv {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
 
 (** A coequalizer in a category is an equalizer in the opposite category. *)
 Class CatCoequalizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
-  := cat_coequalizer : CatEqualizer (A:=A^op) (a:=b) f g.
+  := catcoequalizer : CatEqualizer (A:=A^op) (a:=b) f g.
 
 Definition cat_coeq {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
   `{!CatCoequalizer f g}
   : A
-  := cat_coequalizer.(cat_eq (A:=A^op) (a:=b) f g).
+  := catcoequalizer.(cat_eq (A:=A^op) (a:=b) f g).
 
-Arguments cat_coeq {A _ _ _ _ _ _} f g {cat_coequalizer} : rename.
+Arguments cat_coeq {A _ _ _ _ _ _} f g {catcoequalizer} : rename.
 
 (** We derive that a coequalizer is also a coequalizer in the sense above. *)
 Instance cat_iscoeq {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
   `{!CatCoequalizer f g}
   : IsCatCoequalizer f g (cat_coeq f g)
-  := cat_coequalizer.(cat_iseq).
+  := catcoequalizer.(cat_iseq).
 
-Arguments cat_iscoeq {A _ _ _ _ _ _} f g {cat_coequalizer} : rename.
+Arguments cat_iscoeq {A _ _ _ _ _ _} f g {catcoequalizer} : rename.
 
 (** A wrapper for building coequalizers with less typechecking. *)
 Definition Build_CatCoequalizer' {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)

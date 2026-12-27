@@ -59,7 +59,7 @@ Class CatEqualizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
   }.
 
 Arguments Build_CatEqualizer' {A IsGraph Is2Graph Is01Cat H a b} f g : rename.
-Arguments cat_eq {A IsGraph Is2Graph Is01Cat H a b} f g {cat_equalizer} : rename.
+Arguments cat_eq {A IsGraph Is2Graph Is01Cat H a b} f g {catequalizer} : rename.
 
 Section EqualizerConstructors.
 

@@ -65,7 +65,7 @@ Class CatPullback {A : Type} `{Is1Cat A} {a b c : A} (f : a $-> c) (g : b $-> c)
 
 Arguments Build_CatPullback' {A IsGraph Is2Graph Is01Cat H a b c}
   f g : rename.
-Arguments cat_pb {A IsGraph Is2Graph Is01Cat H a b c} f g {pb} : rename.
+Arguments cat_pb {A IsGraph Is2Graph Is01Cat H a b c} f g {catpullback} : rename.
 
 Section PullbackConstructors.
 
