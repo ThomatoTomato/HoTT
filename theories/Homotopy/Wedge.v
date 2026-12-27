@@ -158,7 +158,7 @@ Defined.
 Instance hasbinarycoproducts : HasBinaryCoproducts pType.
 Proof.
   intros X Y.
-  snapply Build_BinaryCoproduct.
+  snapply Build_CatBinaryCoproduct.
   - exact (X \/ Y).
   - exact wedge_inl.
   - exact wedge_inr.
@@ -239,7 +239,7 @@ Defined.
 Instance hasallcoproducts_ptype : HasAllCoproducts pType.
 Proof.
   intros I X.
-  snapply Build_Coproduct.
+  snapply Build_CatCoproduct.
   - exact (FamilyWedge I X).
   - exact (fwedge_in' I X).
   - exact (fwedge_rec I X).

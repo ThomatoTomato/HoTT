@@ -256,7 +256,7 @@ Defined.
 Instance hasbinaryproducts_monoid : HasBinaryProducts Monoid.
 Proof.
   intros M N.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (mnd_prod M N).
   - exact mnd_prod_pr1.
   - exact mnd_prod_pr2.
