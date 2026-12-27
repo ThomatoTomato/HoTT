@@ -171,14 +171,14 @@ Section InducedFromEquiv.
     := iscatequalizer_equiv_iscatequalizer (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
 
   (** The induced projection is given by composing with the equivalence. *)
-  Definition iscatcoequalizer_proj_comp
+  Definition iscatcoequalizer_equiv_iscatcoequalizer_proj_comp
     : cat_coeq_proj (cat_coeq:=y) $== h $o cat_coeq_proj
-    := iscatequalizer_inj_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
+    := iscatequalizer_equiv_iscatequalizer_inj_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
 
   (** The induced recursion composed with the equivalence is the original recursion. *)
-  Definition iscatcoequalizer_rec_comp {z : A} (k : b $-> z) (p : k $o f $== k $o g)
+  Definition iscatcoequalizer_equiv_iscatcoequalizer_rec_comp {z : A} (k : b $-> z) (p : k $o f $== k $o g)
     : cat_coeq_rec (cat_coeq:=y) k p $o h $== cat_coeq_rec k p
-    := iscatequalizer_corec_comp (A:=A^op) (he:=hasequivs_op) (a:=b) (f:=f) (g:=g)
+    := iscatequalizer_equiv_iscatequalizer_corec_comp (A:=A^op) (he:=hasequivs_op) (a:=b) (f:=f) (g:=g)
       cat_coeq y h k p.
 
 End InducedFromEquiv.

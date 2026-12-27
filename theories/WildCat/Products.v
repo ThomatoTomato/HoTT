@@ -174,7 +174,7 @@ Section InducedFromEquiv.
   (y : A) (f : y $<~> cat_prod).
 
   (** A categorical equivalence into a product induces a product structure on the domain. *)
-  Local Instance iscatprod_equiv_iscatprod : IsCatProduct x y.
+  Local Instance iscatproduct_equiv_iscatproduct : IsCatProduct x y.
   Proof.
     snapply Build_IsCatProduct'.
     - intro i.
@@ -187,13 +187,13 @@ Section InducedFromEquiv.
   Defined.
 
   (** The induced projection is given by composing with the equivalence. *)
-  Definition iscatprod_pr_comp (i : I)
+  Definition iscatproduct_equiv_iscatproduct_pr_comp (i : I)
     : cat_pr i $== cat_pr i $o f
     := Id _.
 
   (** The induced corecursion composed with the equivalence is the original corecursion. *)
-  Definition iscatprod_corec_comp {z : A} (D : forall i, z $-> x i)
-    : f $o cat_prod_corec (cat_isprod:=iscatprod_equiv_iscatprod) y D
+  Definition iscatproduct_equiv_iscatproduct_corec_comp {z : A} (D : forall i, z $-> x i)
+    : f $o cat_prod_corec (cat_isprod:=iscatproduct_equiv_iscatproduct) y D
       $== cat_prod_corec _ D
     := compose_h_Vh _ _.
 
@@ -297,7 +297,7 @@ Class IsCatBinaryProduct {A : Type} `{Is1Cat A} (x y : A) (cat_binprod : A)
 Class CatBinaryProduct {A : Type} `{Is1Cat A} (x y : A)
   := catbinaryproduct :: CatProduct (Bool_rec _ x y).
 
-Instance isbinaryproduct_binaryproduct {A : Type} `{Is1Cat A}
+Instance iscatbinaryproduct_catbinaryproduct {A : Type} `{Is1Cat A}
   (x y : A) `{!CatBinaryProduct x y}
   : IsCatBinaryProduct x y (cat_prod _)
   := cat_isprod _.
@@ -480,7 +480,7 @@ Defined.
 
 (** We can take the disjoint union of the index set of an indexed product if we have all binary products. *)
 
-Definition cat_product_index_sum {A : Type} `{HasBinaryProducts A} {I J : Type}
+Definition cat_prod_index_sum {A : Type} `{HasBinaryProducts A} {I J : Type}
   (x : I -> A) (prod_x : A) `{!IsCatProduct x prod_x}
   (y : J -> A) (prod_y : A) `{!IsCatProduct y prod_y}
   : CatProduct (I:=I + J) (sum_ind _ x y).

@@ -199,20 +199,20 @@ Section InducedFromEquiv.
     := iscatpullback_equiv_iscatpullback (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced first inclusion is given by composing with the equivalence. *)
-  Definition iscatpushout_in1_comp
+  Definition iscatpushout_equiv_iscatpushout_in1_comp
     : cat_po_in1 (cat_po:=y) $== h $o cat_po_in1
-    := iscatpullback_pr1_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
+    := iscatpullback_equiv_iscatpullback_pr1_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced second inclusion is given by composing with the equivalence. *)
-  Definition iscatpushout_in2_comp
+  Definition iscatpushout_equiv_iscatpushout_in2_comp
     : cat_po_in2 (cat_po:=y) $== h $o cat_po_in2
-    := iscatpullback_pr2_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
+    := iscatpullback_equiv_iscatpullback_pr2_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced recursion composing with the equivalence is the original recursion. *)
-  Definition iscatpushout_rec_comp {z : A}
+  Definition iscatpushout_equiv_iscatpushout_rec_comp {z : A}
     (k1 : b $-> z) (k2 : c $-> z) (p : k1 $o f $== k2 $o g)
     : cat_po_rec (cat_po:=y) k1 k2 p $o h $== cat_po_rec k1 k2 p
-    := iscatpullback_corec_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_po y h k1 k2 p.
+    := iscatpullback_equiv_iscatpullback_corec_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_po y h k1 k2 p.
 
 End InducedFromEquiv.
 

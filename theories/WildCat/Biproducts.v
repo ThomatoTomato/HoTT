@@ -35,12 +35,12 @@ Arguments Build_CatBiproduct' {A _ _ _ _ _ I _} x cat_biprod cat_isbiprod.
 Arguments cat_biprod {A _ _ _ _ _ I _} x {catbiproduct} : rename.
 Arguments cat_isbiprod {A _ _ _ _ _ I _} x {catbiproduct} : rename.
 
-Instance prod_biprod {A : Type} `{IsPointedCat A} {I : Type} `{DecidablePaths I}
+Instance catproduct_catbiproduct {A : Type} `{IsPointedCat A} {I : Type} `{DecidablePaths I}
   (x : I -> A) {catbiprod : CatBiproduct x}
   : CatProduct x
   := Build_CatProduct' x _ _.
 
-Instance coprod_biprod {A : Type} `{IsPointedCat A} {I : Type} `{DecidablePaths I}
+Instance catcoproduct_catbiproduct {A : Type} `{IsPointedCat A} {I : Type} `{DecidablePaths I}
   (x : I -> A) {catbiprod : CatBiproduct x}
   : CatCoproduct x
   := Build_CatCoproduct' x _ _.
@@ -182,8 +182,8 @@ Section EquivConstructor.
   Definition cate_cat_coprod_prod : cat_coprod $<~> cat_prod
     := Build_CatEquiv (cat_coprod_prod x _ _).
 
-  Local Instance coprod_cat_prod : IsCatCoproduct x cat_prod
-    := iscatcoprod_equiv_iscatcoprod _ cat_prod cate_cat_coprod_prod.
+  Local Instance iscatcoprod_cat_prod : IsCatCoproduct x cat_prod
+    := iscatcoproduct_equiv_iscatcoproduct _ cat_prod cate_cat_coprod_prod.
 
   (** Mapping out of the coproduct using the universal property for the coproduct commutes with the equivalence. *)
   Definition cat_coprod_rec_comp_coprod_prod {z : A} (f : forall i, x i $-> z)
@@ -194,7 +194,7 @@ Section EquivConstructor.
     : cat_pr j $o cat_in i $== cat_coprod_prod_component x i j.
   Proof.
     refine ((_ $@L _) $@ _).
-    { refine (iscatcoprod_in_comp _ _ _ _ $@ _).
+    { refine (iscatcoproduct_equiv_iscatcoproduct_in_comp _ _ _ _ $@ _).
     lhs' apply (cate_buildequiv_fun (cat_coprod_prod x _ _) $@R _).
     apply cat_coprod_beta. }
     apply cat_prod_beta.
@@ -270,11 +270,11 @@ Class HasBiproducts (A : Type) `{HasEquivs A, !IsPointedCat A}
 
 Instance hasproducts_hasbiproducts {A I : Type} `{HasBiproducts A I}
   : HasProducts A I
-  := fun x => prod_biprod x.
+  := fun x => catproduct_catbiproduct x.
 
 Instance hascoproducts_hasbiproducts {A I : Type} `{HasBiproducts A I}
   : HasCoproducts A I
-  := fun x => coprod_biprod x.
+  := fun x => catcoproduct_catbiproduct x.
 
 (** *** Biproduct functor *)
 
@@ -299,12 +299,12 @@ Definition cate_biprod_empty_zero {A : Type} `{HasEquivs A, !IsPointedCat A}
 Class IsCatBinaryBiproduct {A : Type} `{IsPointedCat A} (x y cat_binbiprod : A)
   := iscatbinarybiproduct :: IsCatBiproduct (Bool_rec _ x y) cat_binbiprod.
 
-Instance isbinaryprod_isbinarybiprod {A : Type} `{IsPointedCat A}
+Instance iscatbinaryproduct_iscatbinarybiproduct {A : Type} `{IsPointedCat A}
   (x y cat_binbiprod : A) `{!IsCatBinaryBiproduct x y cat_binbiprod}
   : IsCatBinaryProduct x y cat_binbiprod
   := iscatproduct_iscatbiproduct.
 
-Instance isbinarycoprod_isbinarybiprod {A : Type} `{IsPointedCat A}
+Instance iscatbinarycoproduct_iscatbinarybiproduct {A : Type} `{IsPointedCat A}
   (x y cat_binbiprod : A) `{bip : !IsCatBinaryBiproduct x y cat_binbiprod}
   : IsCatBinaryCoproduct x y cat_binbiprod
   := iscatcoproduct_iscatbiproduct (iscatbiprod := bip).
@@ -312,20 +312,20 @@ Instance isbinarycoprod_isbinarybiprod {A : Type} `{IsPointedCat A}
 Class CatBinaryBiproduct {A : Type} `{IsPointedCat A} (x y : A)
   := catbinarybiproduct :: CatBiproduct (Bool_rec _ x y).
 
-Instance isbinbiprod_binbiprod {A : Type} `{IsPointedCat A}
+Instance iscatbinarybiproduct_catbinarybiproduct {A : Type} `{IsPointedCat A}
   (x y : A) {catbinbiprod : CatBinaryBiproduct x y}
   : IsCatBinaryBiproduct x y _
   := cat_isbiprod _.
 
-Instance binprod_binbiprod {A : Type} `{IsPointedCat A}
+Instance catbinaryproduct_catbinarybiproduct {A : Type} `{IsPointedCat A}
   (x y : A) {catbinbiprod : CatBinaryBiproduct x y}
   : CatBinaryProduct x y
   := Build_CatProduct' _ _ _.
 
-Instance bincoprod_binbiprod {A : Type} `{IsPointedCat A}
+Instance catbinarycoproduct_catbinarybiproduct {A : Type} `{IsPointedCat A}
   (x y : A) {catbinbiprod : CatBinaryBiproduct x y}
   : CatBinaryCoproduct x y
-  := Build_CatCoproduct' _ _ (isbinarycoprod_isbinarybiprod x y _).
+  := Build_CatCoproduct' _ _ (iscatbinarycoproduct_iscatbinarybiproduct x y _).
 
 Definition Build_eCatBinaryBiproduct {A : Type} `{HasEquivs A, !IsPointedCat A}
   {x y : A} {p : CatBinaryProduct x y} {c : CatBinaryCoproduct x y}
@@ -412,12 +412,12 @@ Instance hasbinarybiproducts_hasbiproductsbool {A : Type}
 Instance hasbinaryproducts_hasbinarybiproducts {A : Type}
   `{HasBinaryBiproducts A}
   : HasBinaryProducts A
-  := fun x y => binprod_binbiprod x y.
+  := fun x y => catbinaryproduct_catbinarybiproduct x y.
 
 Instance hasbinarycoproducts_hasbinarybiproducts {A : Type}
   `{HasBinaryBiproducts A}
   : HasBinaryCoproducts A
-  := fun x y => bincoprod_binbiprod x y.
+  := fun x y => catbinarycoproduct_catbinarybiproduct x y.
 
 Section BinaryBiproducts.
 
@@ -699,7 +699,7 @@ End Associativity.
 (** ** Biproducts in the opposite category *)
 
 (** Biproducts exist in the opposite category if they exist in the original category. *)
-Instance biproduct_op {A I : Type} {x : I -> A} `{catbiprod : CatBiproduct A I x}
+Instance catbiproduct_op {A I : Type} {x : I -> A} `{catbiprod : CatBiproduct A I x}
   : CatBiproduct (A:=A^op) x.
 Proof.
   napply (Build_CatBiproduct' (A:=A^op) x (cat_biprod (catbiproduct:=catbiprod) x)).
@@ -715,14 +715,14 @@ Instance hasbiproducts_op {A I : Type}
   : HasBiproducts (A^op) I.
 Proof.
   intros x.
-  by napply biproduct_op.
+  by napply catbiproduct_op.
 Defined.
 
-Instance binarybiproduct_op {A : Type}
+Instance catbinarybiproduct_op {A : Type}
   `{HasEquivs A, !IsPointedCat A} {x y : A} {catbinbiprod : CatBinaryBiproduct x y}
   : CatBinaryBiproduct (A:=A^op) x y.
 Proof.
-  napply biproduct_op.
+  napply catbiproduct_op.
   exact catbinbiprod.
 Defined.
 
@@ -731,6 +731,6 @@ Instance hasbinarybiproducts_op {A : Type}
   : HasBinaryBiproducts (A^op).
 Proof.
   intros x y.
-  napply biproduct_op.
+  napply catbiproduct_op.
   exact (hbb x y).
 Defined.

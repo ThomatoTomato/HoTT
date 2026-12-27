@@ -124,18 +124,18 @@ Section InducedFromEquiv.
     (y : A) (f : cat_coprod $<~> y).
 
   (** A categorical equivalence out of a coproduct induces a coproduct structure on the codomain. *)
-  Local Instance iscatcoprod_equiv_iscatcoprod : IsCatCoproduct x y
-    := iscatprod_equiv_iscatprod (A:=A^op) (x:=x) cat_coprod _ f.
+  Local Instance iscatcoproduct_equiv_iscatcoproduct : IsCatCoproduct x y
+    := iscatproduct_equiv_iscatproduct (A:=A^op) (x:=x) cat_coprod _ f.
 
   (** The induced inclusion is given by composing with the equivalence. *)
-  Definition iscatcoprod_in_comp (i : I)
+  Definition iscatcoproduct_equiv_iscatcoproduct_in_comp (i : I)
     : cat_in i $== f $o cat_in i
-    := iscatprod_pr_comp cat_coprod y _ i.
+    := iscatproduct_equiv_iscatproduct_pr_comp cat_coprod y _ i.
 
   (** The induced recursion composed with the equivalence is the original corecursion. *)
-  Definition iscatcoprod_rec_comp {z : A} (D : forall i, x i $-> z)
+  Definition iscatcoproduct_equiv_iscatcoproduct_rec_comp {z : A} (D : forall i, x i $-> z)
     : cat_coprod_rec y D $o f $== cat_coprod_rec cat_coprod D
-    := iscatprod_corec_comp (A:=A^op) (he:=hasequivs_op) cat_coprod y f D.
+    := iscatproduct_equiv_iscatproduct_corec_comp (A:=A^op) (he:=hasequivs_op) cat_coprod y f D.
 
 End InducedFromEquiv.
 
@@ -208,7 +208,7 @@ Definition isinitial_coprod_empty {A : Type} `{Is1Cat A} {x : Empty -> A}
 Class IsCatBinaryCoproduct {A : Type} `{Is1Cat A} (x y : A) (cat_bincoprod : A)
   := iscatbinarycoproduct :: IsCatBinaryProduct (A:=A^op) x y cat_bincoprod.
 
-Instance isbincoprod_iscoprod {A : Type} `{Is1Cat A} (x y : A)
+Instance iscatcoproduct_iscatbinarycoproduct {A : Type} `{Is1Cat A} (x y : A)
   (cat_bincoprod : A) `{!IsCatBinaryCoproduct x y cat_bincoprod}
   : IsCatCoproduct (Bool_rec _ x y) cat_bincoprod
   := iscatbinaryproduct.
@@ -216,7 +216,7 @@ Instance isbincoprod_iscoprod {A : Type} `{Is1Cat A} (x y : A)
 Class CatBinaryCoproduct {A : Type} `{Is1Cat A} (x y : A)
   := catbinarycoproduct :: CatBinaryProduct (A:=A^op) x y.
 
-Instance isbinarycoproduct_binarycoproduct {A : Type} `{Is1Cat A}
+Instance iscatbinarycoproduct_catbinarycoproduct {A : Type} `{Is1Cat A}
   (x y : A) {catbincoprod : CatBinaryCoproduct x y}
   : IsCatBinaryCoproduct x y catbincoprod.(cat_prod _)
   := cat_isprod _.
@@ -337,12 +337,12 @@ Defined.
 
 (** *** Products and coproducts in the opposite category *)
 
-Instance iscoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
+Instance iscatcoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
   (cat_prod : A) {iscatprod : IsCatProduct x cat_prod}
   : IsCatCoproduct (A:=A^op) x cat_prod
   := iscatprod.
 
-Instance coproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
+Instance catcoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
   {catprod : CatProduct x}
   : CatCoproduct (A:=A^op) x
   := catprod.

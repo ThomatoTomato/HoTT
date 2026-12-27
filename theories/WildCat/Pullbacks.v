@@ -250,17 +250,17 @@ Section InducedFromEquiv.
   Defined.
 
   (** The induced first projection is given by composing with the equivalence. *)
-  Definition iscatpullback_pr1_comp
+  Definition iscatpullback_equiv_iscatpullback_pr1_comp
     : cat_pb_pr1 (cat_pb:=y) $== cat_pb_pr1 $o h
     := Id _.
 
   (** The induced second projection is given by composing with the equivalence. *)
-  Definition iscatpullback_pr2_comp
+  Definition iscatpullback_equiv_iscatpullback_pr2_comp
     : cat_pb_pr2 (cat_pb:=y) $== cat_pb_pr2 $o h
     := Id _.
 
   (** The induced corecursion composed with the equivalence is the original corecursion. *)
-  Definition iscatpullback_corec_comp {z : A} (k1 : z $-> a) (k2 : z $-> b)
+  Definition iscatpullback_equiv_iscatpullback_corec_comp {z : A} (k1 : z $-> a) (k2 : z $-> b)
     (p : f $o k1 $== g $o k2)
     : h $o cat_pb_corec (cat_pb:=y) k1 k2 p $== cat_pb_corec k1 k2 p
     := compose_h_Vh _ _.
