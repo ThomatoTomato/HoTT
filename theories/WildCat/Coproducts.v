@@ -27,12 +27,12 @@ Definition cat_in {A : Type} `{Is1Cat A} {I : Type} {x : I -> A} {cat_coprod : A
 
 Arguments cat_in {A _ _ _ _ _ x cat_coprod iscatcoprod} : rename.
 
-Instance cat_isequiv_cat_coprod_rec_inv {A : Type} `{Is1Cat A}
+Instance catie_cat_coprod_rec_inv {A : Type} `{Is1Cat A}
   {I : Type} (x : I -> A) (cat_coprod : A) `{!IsCatCoproduct x cat_coprod}
   : forall (z : A), CatIsEquiv (cat_coprod_rec_inv x cat_coprod cat_in z)
-  := cat_isequiv_cat_prod_corec_inv (A:=A^op) x cat_coprod.
+  := catie_cat_prod_corec_inv (A:=A^op) x cat_coprod.
 
-Arguments cat_isequiv_cat_coprod_rec_inv {A _ _ _ _ _} x cat_coprod {iscatcoprod} : rename.
+Arguments catie_cat_coprod_rec_inv {A _ _ _ _ _} x cat_coprod {iscatcoprod} : rename.
 
 (** A coproduct in a category is a product in the opposite category. *)
 Class CatCoproduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A)

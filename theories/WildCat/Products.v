@@ -34,12 +34,12 @@ Defined.
 Class IsCatProduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) (cat_prod : A)
   := Build_IsCatProduct' {
   cat_pr : forall i : I, cat_prod $-> x i;
-  cat_isequiv_cat_prod_corec_inv
+  catie_cat_prod_corec_inv
     :: forall z : A, CatIsEquiv (cat_prod_corec_inv x cat_prod cat_pr z);
 }.
 
 Arguments cat_pr {A _ _ _ _ _ x cat_prod iscatprod} : rename.
-Arguments cat_isequiv_cat_prod_corec_inv {A _ _ _ _ _} x cat_prod {iscatprod} : rename.
+Arguments catie_cat_prod_corec_inv {A _ _ _ _ _} x cat_prod {iscatprod} : rename.
 Arguments Build_IsCatProduct' {A _ _ _ _ _} x cat_prod.
 
 (** A product is an object together with the data that it is a product. *)
