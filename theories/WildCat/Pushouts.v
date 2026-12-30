@@ -238,6 +238,24 @@ Definition iscatpushout_sym {A : Type} `{Is1Cat A}
 Class HasPushouts (A : Type) `{Is1Cat A}
   := has_pushouts :: forall {a b c} (f : a $-> b) (g : a $-> c), CatPushout f g.
 
+Instance haspushouts_op_haspullbacks {A : Type} `{HasPullbacks A}
+  : HasPushouts A^op
+  := fun a b c f g => has_pullbacks (A:=A) (a:=b) (b:=c) (c:=a) f g.
+
+Definition haspushouts_haspullbacks_op {A : Type} `{Is1Cat A, !HasPullbacks A^op}
+  : HasPushouts A
+  := fun a b c f g => has_pullbacks (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
+Hint Immediate haspushouts_haspullbacks_op : typeclass_instances.
+
+Instance haspullbacks_op_haspushouts {A : Type} `{HasPushouts A}
+  : HasPullbacks A^op
+  := fun b c a f g => has_pushouts (A:=A) (a:=a) (b:=b) (c:=c) f g.
+
+Definition haspullbacks_haspushouts_op {A : Type} `{Is1Cat A, !HasPushouts A^op}
+  : HasPullbacks A
+  := fun b c a f g => has_pushouts (A:=A^op) (a:=a) (b:=b) (c:=c) f g.
+Hint Immediate haspullbacks_haspushouts_op : typeclass_instances.
+
 (** ** Pushouts in induced wild categories *)
 
 (** If the 1-category structure on [A] is induced from that on [B] along a map [F], and the pushout of [F f] and [F g] exists in [B] with pushout object in the image of [F], then the preimage is also a pushout. *)

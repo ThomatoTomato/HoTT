@@ -207,6 +207,24 @@ Definition iscatcoequalizer_sym {A : Type} `{Is1Cat A}
 Class HasCoequalizers (A : Type) `{Is1Cat A}
   := has_coequalizers :: forall {a b} (f g : a $-> b), CatCoequalizer f g.
 
+Instance hascoequalizers_op_hasequalizers {A : Type} `{HasEqualizers A}
+  : HasCoequalizers A^op
+  := fun a b f g => has_equalizers (A:=A) (a:=b) (b:=a) f g.
+
+Definition hascoequalizers_hasequalizers_op {A : Type} `{Is1Cat A, !HasEqualizers A^op}
+  : HasCoequalizers A
+  := fun a b f g => has_equalizers (A:=A^op) (a:=b) (b:=a) f g.
+Hint Immediate hascoequalizers_hasequalizers_op : typeclass_instances.
+
+Instance hasequalizers_op_hascoequalizers {A : Type} `{HasCoequalizers A}
+  : HasEqualizers A^op
+  := fun b a f g => has_coequalizers (A:=A) (a:=a) (b:=b) f g.
+
+Definition hasequalizers_hascoequalizers_op {A : Type} `{Is1Cat A, !HasCoequalizers A^op}
+  : HasEqualizers A
+  := fun b a f g => has_coequalizers (A:=A^op) (a:=a) (b:=b) f g.
+Hint Immediate hasequalizers_hascoequalizers_op : typeclass_instances.
+
 (** ** Epis *)
 
 (** The coequalizer map is an epimorphism. *)

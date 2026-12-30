@@ -172,11 +172,29 @@ Class HasCoproducts (A : Type) `{Is1Cat A} (I : Type)
 Class HasAllCoproducts (A : Type) `{Is1Cat A}
   := has_all_coproducts :: forall I : Type, HasCoproducts A I.
 
-(** *** Coproduct functor *)
+Instance hascoproducts_op_hasproducts {A I : Type}
+  `{hp : HasProducts A I}
+  : HasCoproducts A^op I
+  := hp.
 
-Local Instance hasproductsop_hascoproducts {A I : Type} `{HasCoproducts A I}
+Definition hascoproducts_hasproducts_op {A I : Type}
+  `{Is1Cat A, hp : !HasProducts A^op I}
+  : HasCoproducts A I
+  := hp.
+Hint Immediate hascoproducts_hasproducts_op : typeclass_instances.
+
+Instance hasproducts_op_hascoproducts {A I : Type}
+  `{hc : HasCoproducts A I}
   : HasProducts A^op I
-  := fun x : I -> A^op => has_coproducts (A:=A) x.
+  := hc.
+
+Definition hasproducts_hascoproducts_op {A I : Type}
+  `{Is1Cat A, hc : !HasCoproducts A^op I}
+  : HasProducts A I
+  := hc.
+Hint Immediate hasproducts_hascoproducts_op : typeclass_instances.
+
+(** *** Coproduct functor *)
 
 Instance is0functor_cat_coprod (A : Type) (I : Type) `{IsGraph I}
   `{HasCoproducts A I}
@@ -348,7 +366,7 @@ Instance catcoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
   := catprod.
 
 Instance hasbinarycoproducts_op_hasbinaryproducts {A : Type}
-  `{Is1Cat A, hbp : !HasBinaryProducts A}
+  `{hbp : HasBinaryProducts A}
   : HasBinaryCoproducts A^op
   := hbp.
 
@@ -359,7 +377,7 @@ Definition hasbinarycoproducts_hasbinaryproducts_op {A : Type}
 Hint Immediate hasbinarycoproducts_hasbinaryproducts_op : typeclass_instances.
 
 Instance hasbinaryproducts_op_hasbinarycoproducts {A : Type}
-  `{Is1Cat A, hbc : !HasBinaryCoproducts A}
+  `{hbc : HasBinaryCoproducts A}
   : HasBinaryProducts A^op
   := hbc.
 
