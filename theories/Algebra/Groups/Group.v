@@ -1082,7 +1082,7 @@ Instance issurj_grp_prod_pr2 {G H : Group}
 Instance hasbinaryproducts_group : HasBinaryProducts Group.
 Proof.
   intros G H.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (grp_prod G H).
   - exact grp_prod_pr1.
   - exact grp_prod_pr2.

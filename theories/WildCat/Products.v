@@ -1,10 +1,9 @@
-Require Import Basics.Overture Basics.Equivalences Basics.Tactics.
-Require Import Types.Bool Types.Prod.
-Require Import WildCat.Core WildCat.Bifunctor WildCat.Equiv WildCat.EquivGpd
-               WildCat.Forall WildCat.NatTrans WildCat.Opposite
-               WildCat.Universe WildCat.Yoneda WildCat.Graph WildCat.ZeroGroupoid
-               WildCat.Monoidal WildCat.MonoidalTwistConstruction
-               WildCat.FunctorCat.
+From HoTT.Basics Require Import Overture Equivalences Tactics.
+From HoTT.Types Require Import Bool Prod.
+From HoTT.WildCat Require Import Core Bifunctor Equiv EquivGpd
+                                 Forall NatTrans Opposite Universe
+                                 Yoneda Graph ZeroGroupoid Monoidal
+                                 MonoidalTwistConstruction FunctorCat.
 
 (** * Categories with products *)
 
@@ -22,27 +21,36 @@ Proof.
   exact (fmap (fun x => yon_0gpd x z) (pr i)).
 Defined.
 
+Definition cat_prod_corec_inv_precomp {A : Type} `{Is1Cat A}
+  {I : Type} (x : I -> A) (prod : A) (pr : forall i, prod $-> x i)
+  {y : A} (h : y $-> prod) (z : A)
+  : cat_prod_corec_inv x prod pr z $o fmap (opyon_0gpd z) h
+    $== cat_prod_corec_inv x y (fun i => pr i $o h) z.
+Proof.
+  intros ? ?; rapply cat_assoc_opp.
+Defined.
+
 (** An object is a product of an [I]-indexed family of objects of a category if there is an [I]-indexed family of projections such that the induced map defined above is an equivalence. *)
-Class IsProduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) (cat_prod : A)
-  := Build_IsProduct' {
+Class IsCatProduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) (cat_prod : A)
+  := Build_IsCatProduct' {
   cat_pr : forall i : I, cat_prod $-> x i;
-  cat_isequiv_cat_prod_corec_inv
+  catie_cat_prod_corec_inv
     :: forall z : A, CatIsEquiv (cat_prod_corec_inv x cat_prod cat_pr z);
 }.
 
-Arguments cat_pr {A _ _ _ _ _ x cat_prod isprod} : rename.
-Arguments cat_isequiv_cat_prod_corec_inv {A _ _ _ _ _} x cat_prod {isprod} : rename.
-Arguments Build_IsProduct' {A _ _ _ _ _} x cat_prod.
+Arguments cat_pr {A _ _ _ _ _ x cat_prod iscatprod} : rename.
+Arguments catie_cat_prod_corec_inv {A _ _ _ _ _} x cat_prod {iscatprod} : rename.
+Arguments Build_IsCatProduct' {A _ _ _ _ _} x cat_prod.
 
 (** A product is an object together with the data that it is a product. *)
-Class Product {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) := Build_Product' {
+Class CatProduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) := Build_CatProduct' {
   cat_prod : A;
-  cat_isprod :: IsProduct x cat_prod;
+  cat_isprod :: IsCatProduct x cat_prod;
 }.
 
-Arguments Build_Product' {A _ _ _ _ _} x cat_prod cat_isprod.
-Arguments cat_prod {A _ _ _ _ _} x {product} : rename.
-Arguments cat_isprod {A _ _ _ _ _} x {product} : rename.
+Arguments Build_CatProduct' {A _ _ _ _ _} x cat_prod cat_isprod.
+Arguments cat_prod {A _ _ _ _ _} x {catproduct} : rename.
+Arguments cat_isprod {A _ _ _ _ _} x {catproduct} : rename.
 
 Section ProductConstructors.
 
@@ -55,10 +63,10 @@ Section ProductConstructors.
     (cat_prod_eta_pr : forall (z : A) (f g : z $-> cat_prod),
       (forall i : I, cat_pr i $o f $== cat_pr i $o g) -> f $== g).
 
-  (** A convenience wrapper for building [IsProduct]. *)
-  Definition Build_IsProduct : IsProduct x cat_prod.
+  (** A convenience wrapper for building [IsCatProduct]. *)
+  Definition Build_IsCatProduct : IsCatProduct x cat_prod.
   Proof.
-    snapply (Build_IsProduct' x cat_prod cat_pr).
+    snapply (Build_IsCatProduct' x cat_prod cat_pr).
     intros z.
     napply isequiv_0gpd_issurjinj.
     napply Build_IsSurjInj.
@@ -71,15 +79,15 @@ Section ProductConstructors.
   Defined.
 
   (** A convenience wrapper for building products. *)
-  Definition Build_Product : Product x
-    := Build_Product' x cat_prod Build_IsProduct.
+  Definition Build_CatProduct : CatProduct x
+    := Build_CatProduct' x cat_prod Build_IsCatProduct.
 
 End ProductConstructors.
 
 Section Lemmata.
 
   Context {A : Type} `{Is1Cat A} {I : Type} {x : I -> A}
-    (cat_prod : A) {cat_isprod : IsProduct x cat_prod}.
+    (cat_prod : A) {cat_isprod : IsCatProduct x cat_prod}.
 
   Definition cate_cat_prod_corec_inv {z : A}
     : (yon_0gpd cat_prod z) $<~> prod_0gpd I (fun i => yon_0gpd (x i) z)
@@ -162,39 +170,31 @@ End Lemmata.
 Section InducedFromEquiv.
 
   Context {A : Type} `{he : HasEquivs A} {I : Type} {x : I -> A}
-  (cat_prod : A) `{!IsProduct x cat_prod}
+  (cat_prod : A) `{!IsCatProduct x cat_prod}
   (y : A) (f : y $<~> cat_prod).
 
   (** A categorical equivalence into a product induces a product structure on the domain. *)
-  Local Instance cat_prod_equiv_prod : IsProduct x y.
+  Local Instance iscatproduct_equiv_iscatproduct : IsCatProduct x y.
   Proof.
-    snapply Build_IsProduct.
+    snapply Build_IsCatProduct'.
     - intro i.
       exact (cat_pr i $o f).
-    - intros z D.
-      exact (f^-1$ $o cat_prod_corec _ D).
-    - intros z D i; cbn beta.
-      refine (_ $@ cat_prod_beta _ _ _).
-      refine (cat_assoc _ _ _ $@ _).
-      apply cat_postwhisker.
-      apply compose_h_Vh.
-    - cbn beta; intros z g g' e.
-      napply (cate_monic_equiv f).
-      napply cat_prod_pr_eta.
-      intro i.
-      refine (cat_assoc_opp _ _ _ $@ _).
-      refine (_ $@ cat_assoc _ _ _).
-      exact (e i).
+    - intro z.
+      snapply catie_homotopic.
+      + exact (cate_cat_prod_corec_inv cat_prod $o emap (opyon_0gpd z) f).
+      + napply compose_catie.
+      + tapply cat_prod_corec_inv_precomp.
   Defined.
 
-  (** The induced projection is given by the equivalence. *)
-  Definition cat_pr_comp (i : I)
+  (** The induced projection is given by composing with the equivalence. *)
+  Definition iscatproduct_equiv_iscatproduct_pr_comp (i : I)
     : cat_pr i $== cat_pr i $o f
     := Id _.
 
-  (** The induced corecursion is given by the equivalence. *)
-  Definition cat_prod_corec_comp {z : A} (D : forall i, z $-> x i)
-    : f $o cat_prod_corec (cat_isprod:=cat_prod_equiv_prod) y D $== cat_prod_corec _ D
+  (** The induced corecursion composed with the equivalence is the original corecursion. *)
+  Definition iscatproduct_equiv_iscatproduct_corec_comp {z : A} (D : forall i, z $-> x i)
+    : f $o cat_prod_corec (cat_isprod:=iscatproduct_equiv_iscatproduct) y D
+      $== cat_prod_corec _ D
     := compose_h_Vh _ _.
 
 End InducedFromEquiv.
@@ -202,15 +202,15 @@ End InducedFromEquiv.
 (** *** Diagonal map into the product of a constant family *)
 
 Definition cat_prod_diag {A : Type} {I : Type} (x : A) (cat_prod : A)
-  `{IsProduct _ I (fun _ => x) cat_prod}
+  `{IsCatProduct _ I (fun _ => x) cat_prod}
   : x $-> cat_prod
   := cat_prod_corec cat_prod (fun _ => Id x).
 
 (** *** Uniqueness of products *)
 
 Definition cate_cat_prod {A : Type} `{HasEquivs A} {I J : Type} (ie : I <~> J)
-  (x : I -> A) (prod_x : A) `{!IsProduct x prod_x}
-  (y : J -> A) (prod_y : A) `{!IsProduct y prod_y}
+  (x : I -> A) (prod_x : A) `{!IsCatProduct x prod_x}
+  (y : J -> A) (prod_y : A) `{!IsCatProduct y prod_y}
   (e : forall i : I, x i $<~> y (ie i))
   : prod_x $<~> prod_y.
 Proof.
@@ -232,8 +232,8 @@ Defined.
 
 (** [I]-indexed products are unique. *)
 Definition cat_prod_unique {A : Type} `{HasEquivs A} {I : Type}
-  (x : I -> A) (prod_x : A) `{!IsProduct x prod_x}
-  (y : I -> A) (prod_y : A) `{!IsProduct y prod_y}
+  (x : I -> A) (prod_x : A) `{!IsCatProduct x prod_x}
+  (y : I -> A) (prod_y : A) `{!IsCatProduct y prod_y}
   (e : forall i : I, x i $<~> y i)
   : prod_x $<~> prod_y
   := cate_cat_prod 1 x _ y _ e.
@@ -241,7 +241,7 @@ Definition cat_prod_unique {A : Type} `{HasEquivs A} {I : Type}
 (** *** Existence of products *)
 
 Class HasProducts (A : Type) `{Is1Cat A} (I : Type)
-  := has_products :: forall x : I -> A, Product x.
+  := has_products :: forall x : I -> A, CatProduct x.
 
 Arguments has_products {A _ _ _ _ I hasproducts} x : rename.
 
@@ -282,7 +282,7 @@ Defined.
 (** *** An empty product is terminal *)
 
 Definition isterminal_prod_empty {A : Type} {x : Empty -> A} {prod_empty : A}
-  `{isprod : IsProduct _ Empty x prod_empty}
+  `{iscatprod : IsCatProduct _ Empty x prod_empty}
   : IsTerminal prod_empty.
 Proof.
   intros a.
@@ -291,20 +291,20 @@ Defined.
 
 (** ** Binary products *)
 
-Class IsBinaryProduct {A : Type} `{Is1Cat A} (x y : A) (cat_binprod : A)
-  := is_binary_product :: IsProduct (Bool_rec _ x y) (cat_binprod).
+Class IsCatBinaryProduct {A : Type} `{Is1Cat A} (x y : A) (cat_binprod : A)
+  := iscatbinaryproduct :: IsCatProduct (Bool_rec _ x y) (cat_binprod).
 
-Class BinaryProduct {A : Type} `{Is1Cat A} (x y : A)
-  := binary_product :: Product (Bool_rec _ x y).
+Class CatBinaryProduct {A : Type} `{Is1Cat A} (x y : A)
+  := catbinaryproduct :: CatProduct (Bool_rec _ x y).
 
-Instance isbinaryproduct_binaryproduct {A : Type} `{Is1Cat A}
-  (x y : A) `{!BinaryProduct x y}
-  : IsBinaryProduct x y (cat_prod _)
+Instance iscatbinaryproduct_catbinaryproduct {A : Type} `{Is1Cat A}
+  (x y : A) `{!CatBinaryProduct x y}
+  : IsCatBinaryProduct x y (cat_prod _)
   := cat_isprod _.
 
 (** A category with binary products is a category with a binary product for each pair of objects. *)
 Class HasBinaryProducts (A : Type) `{Is1Cat A}
-  := has_binary_products :: forall x y : A, BinaryProduct x y.
+  := has_binary_products :: forall x y : A, CatBinaryProduct x y.
 
 Instance hasbinaryproducts_hasproductsbool {A : Type} `{HasProducts A Bool}
   : HasBinaryProducts A
@@ -313,7 +313,7 @@ Instance hasbinaryproducts_hasproductsbool {A : Type} `{HasProducts A Bool}
 Section BinaryProducts.
 
   Context {A : Type} `{Is1Cat A} {x y : A}
-    (cat_binprod : A) {isbinprod : IsBinaryProduct x y cat_binprod}.
+    (cat_binprod : A) {iscatbinprod : IsCatBinaryProduct x y cat_binprod}.
 
   Definition cat_pr1 : cat_binprod $-> x := cat_pr (x:=Bool_rec _ x y) true.
 
@@ -381,10 +381,10 @@ Section BinaryProductConstructors.
     (cat_binprod_eta_pr : forall (z : A) (f g : z $-> cat_binprod),
       cat_pr1 $o f $== cat_pr1 $o g -> cat_pr2 $o f $== cat_pr2 $o g -> f $== g).
 
-  (** A convenience wrapper for building [IsBinaryProduct]. *)
-  Definition Build_IsBinaryProduct : IsBinaryProduct x y cat_binprod.
+  (** A convenience wrapper for building [IsCatBinaryProduct]. *)
+  Definition Build_IsCatBinaryProduct : IsCatBinaryProduct x y cat_binprod.
   Proof.
-    snapply (Build_IsProduct _ cat_binprod).
+    snapply (Build_IsCatProduct _ cat_binprod).
     - intros [|].
       + exact cat_pr1.
       + exact cat_pr2.
@@ -402,8 +402,8 @@ Section BinaryProductConstructors.
   Defined.
 
   (** A convenience wrapper for building binary products. *)
-  Definition Build_BinaryProduct : BinaryProduct x y
-    := Build_Product' _ cat_binprod Build_IsBinaryProduct.
+  Definition Build_CatBinaryProduct : CatBinaryProduct x y
+    := Build_CatProduct' _ cat_binprod Build_IsCatBinaryProduct.
 
 End BinaryProductConstructors.
 
@@ -460,7 +460,7 @@ Definition hasproductsbool_hasbinaryproducts {A : Type} `{hbp : HasBinaryProduct
   : HasProducts A Bool.
 Proof.
   intros x.
-  snapply Build_Product.
+  snapply Build_CatProduct.
   - exact (cat_binprod (x true) (x false)).
   - intros [|].
     + exact (cat_pr1 _).
@@ -480,12 +480,12 @@ Defined.
 
 (** We can take the disjoint union of the index set of an indexed product if we have all binary products. *)
 
-Definition cat_product_index_sum {A : Type} `{HasBinaryProducts A} {I J : Type}
-  (x : I -> A) (prod_x : A) `{!IsProduct x prod_x}
-  (y : J -> A) (prod_y : A) `{!IsProduct y prod_y}
-  : Product (I:=I + J) (sum_ind _ x y).
+Definition cat_prod_index_sum {A : Type} `{HasBinaryProducts A} {I J : Type}
+  (x : I -> A) (prod_x : A) `{!IsCatProduct x prod_x}
+  (y : J -> A) (prod_y : A) `{!IsCatProduct y prod_y}
+  : CatProduct (I:=I + J) (sum_ind _ x y).
 Proof.
-  srapply Build_Product.
+  srapply Build_CatProduct.
   - exact (cat_binprod prod_x prod_y).
   - intros [i | j].
     + exact (cat_pr i $o cat_pr1 _).
@@ -545,7 +545,7 @@ Instance is0bifunctor_cat_binprod {A : Type} `{hbp : HasBinaryProducts A}
 Proof.
   pose (p:=has_products (hasproducts:=hasproductsbool_hasbinaryproducts)).
   exact (is0bifunctor_postcompose
-          (Bool_rec A) (fun x => cat_prod x (product:=p x))).
+          (Bool_rec A) (fun x => cat_prod x (catproduct:=p x))).
 Defined.
 
 Instance is1bifunctor_cat_binprod {A : Type} `{hbp : HasBinaryProducts A}
@@ -553,7 +553,7 @@ Instance is1bifunctor_cat_binprod {A : Type} `{hbp : HasBinaryProducts A}
 Proof.
   pose (p:=has_products (hasproducts:=hasproductsbool_hasbinaryproducts)).
   exact (is1bifunctor_postcompose
-          (Bool_rec A) (fun x => cat_prod x (product:=p x))).
+          (Bool_rec A) (fun x => cat_prod x (catproduct:=p x))).
 Defined.
 
 (** [cat_binprod_corec] is also functorial in each morphism. *)
@@ -657,7 +657,7 @@ Defined.
 
 (** Annoyingly this doesn't follow directly from the general diagonal since [Bool_rec _ x x] is not definitionally equal to [fun _ => x]. *)
 Definition cat_binprod_diag {A : Type} `{Is1Cat A} (x : A)
-  (cat_binprod : A) `{isbinprod : !IsBinaryProduct x x cat_binprod}
+  (cat_binprod : A) `{iscatbinprod : !IsCatBinaryProduct x x cat_binprod}
   : x $-> cat_binprod
   := cat_binprod_corec _ (Id _) (Id _).
 
@@ -1086,7 +1086,7 @@ End Associativity.
 Instance hasallproducts_type `{Funext} : HasAllProducts Type.
 Proof.
   intros I x.
-  snapply Build_Product.
+  snapply Build_CatProduct.
   - exact (forall (i : I), x i).
   - intros i f. exact (f i).
   - intros Z f a i. exact (f i a).
@@ -1099,7 +1099,7 @@ Defined.
 Instance hasbinaryproducts_type : HasBinaryProducts Type.
 Proof.
   intros X Y.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (X * Y).
   - exact fst.
   - exact snd.
@@ -1120,7 +1120,7 @@ Defined.
 Instance hasallproducts_0gpd : HasAllProducts ZeroGpd.
 Proof.
   intros I x.
-  snapply Build_Product.
+  snapply Build_CatProduct.
   - exact (prod_0gpd I x).
   - exact prod_0gpd_pr.
   - intro G. apply equiv_prod_0gpd_corec.
@@ -1133,7 +1133,7 @@ Defined.
 Instance hasbinaryproducts_0gpd : HasBinaryProducts ZeroGpd.
 Proof.
   intros G H.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (binprod_0gpd G H).
   - apply binprod_0gpd_pr1.
   - apply binprod_0gpd_pr2.

@@ -1,9 +1,8 @@
-Require Import Basics.Overture Basics.Equivalences Basics.Tactics Basics.Decidable.
-Require Import Types.Bool.
-Require Import WildCat.Core WildCat.Equiv WildCat.Forall WildCat.NatTrans
-               WildCat.Opposite WildCat.Products WildCat.Universe
-               WildCat.Yoneda WildCat.ZeroGroupoid WildCat.PointedCat
-               WildCat.Monoidal WildCat.Bifunctor.
+From HoTT.Basics Require Import Overture Equivalences Tactics Decidable.
+From HoTT.Types Require Import Bool.
+From HoTT.WildCat Require Import Core Equiv Forall NatTrans Opposite Products
+                                 Universe Yoneda ZeroGroupoid PointedCat
+                                 Monoidal Bifunctor.
 
 (** * Categories with coproducts *)
 
@@ -18,44 +17,44 @@ Definition cat_coprod_rec_inv {A : Type} `{Is1Cat A}
   := cat_prod_corec_inv (A:=A^op) x coprod inj z.
 
 (** An object is a coproduct of an [I]-indexed family if there is an [I]-indexed family of inclusions such that the induced map defined above is an equivalence.  We record this as the object being a product in the opposite category and deduce the relevant structure.  *)
-Class IsCoproduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) (cat_coprod : A)
-  := iscoproduct :: IsProduct (A:=A^op) x cat_coprod.
+Class IsCatCoproduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) (cat_coprod : A)
+  := iscatcoproduct :: IsCatProduct (A:=A^op) x cat_coprod.
 
 Definition cat_in {A : Type} `{Is1Cat A} {I : Type} {x : I -> A} {cat_coprod : A}
-  `{!IsCoproduct x cat_coprod} (i : I)
+  `{!IsCatCoproduct x cat_coprod} (i : I)
   : x i $-> cat_coprod
   := cat_pr (A:=A^op) (x:=x) (cat_prod:=cat_coprod) i.
 
-Arguments cat_in {A _ _ _ _ _ x cat_coprod iscoprod} : rename.
+Arguments cat_in {A _ _ _ _ _ x cat_coprod iscatcoprod} : rename.
 
-Instance cat_isequiv_cat_coprod_rec_inv {A : Type} `{Is1Cat A}
-  {I : Type} (x : I -> A) (cat_coprod : A) `{!IsCoproduct x cat_coprod}
+Instance catie_cat_coprod_rec_inv {A : Type} `{Is1Cat A}
+  {I : Type} (x : I -> A) (cat_coprod : A) `{!IsCatCoproduct x cat_coprod}
   : forall (z : A), CatIsEquiv (cat_coprod_rec_inv x cat_coprod cat_in z)
-  := cat_isequiv_cat_prod_corec_inv (A:=A^op) x cat_coprod.
+  := catie_cat_prod_corec_inv (A:=A^op) x cat_coprod.
 
-Arguments cat_isequiv_cat_coprod_rec_inv {A _ _ _ _ _} x cat_coprod {iscoprod} : rename.
+Arguments catie_cat_coprod_rec_inv {A _ _ _ _ _} x cat_coprod {iscatcoprod} : rename.
 
 (** A coproduct in a category is a product in the opposite category. *)
-Class Coproduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A)
-  := coprod : Product (A:=A^op) x.
+Class CatCoproduct {A : Type} `{Is1Cat A} {I : Type} (x : I -> A)
+  := catcoproduct : CatProduct (A:=A^op) x.
 
-Definition cat_coprod {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) `{!Coproduct x} : A
-  := coprod.(cat_prod x).
+Definition cat_coprod {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) `{!CatCoproduct x} : A
+  := catcoproduct.(cat_prod x).
 
-Arguments cat_coprod {A _ _ _ _ _} x {coproduct} : rename.
+Arguments cat_coprod {A _ _ _ _ _} x {catcoproduct} : rename.
 
 (** We derive that a coproduct is also a coproduct in the sense above. *)
-Instance cat_iscoprod {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) `{!Coproduct x}
-  : IsCoproduct x (cat_coprod x)
-  := coprod.(cat_isprod x).
+Instance cat_iscoprod {A : Type} `{Is1Cat A} {I : Type} (x : I -> A) `{!CatCoproduct x}
+  : IsCatCoproduct x (cat_coprod x)
+  := catcoproduct.(cat_isprod x).
 
-Arguments cat_iscoprod {A _ _ _ _ _} x {coproduct} : rename.
+Arguments cat_iscoprod {A _ _ _ _ _} x {catcoproduct} : rename.
 
 (** A wrapper for building coproducts with less typechecking. *)
-Definition Build_Coproduct' {A : Type} `{Is1Cat A} {I : Type} (x : I -> A)
-  (cat_coprod : A) (cat_iscoprod : IsCoproduct x cat_coprod)
-  : Coproduct x
-  := Build_Product' (A:=A^op) x cat_coprod cat_iscoprod.
+Definition Build_CatCoproduct' {A : Type} `{Is1Cat A} {I : Type} (x : I -> A)
+  (cat_coprod : A) (cat_iscoprod : IsCatCoproduct x cat_coprod)
+  : CatCoproduct x
+  := Build_CatProduct' (A:=A^op) x cat_coprod cat_iscoprod.
 
 Section CoproductConstructors.
 
@@ -68,20 +67,20 @@ Section CoproductConstructors.
     (cat_coprod_eta_in : forall (z : A) (f g : cat_coprod $-> z),
       (forall i : I, f $o cat_in i $== g $o cat_in i) -> f $== g).
 
-  (** A convenience wrapper for building [IsCoproduct]. *)
-  Definition Build_IsCoproduct : IsCoproduct x cat_coprod
-    := Build_IsProduct (A:=A^op) x cat_coprod cat_in cat_coprod_rec
+  (** A convenience wrapper for building [IsCatCoproduct]. *)
+  Definition Build_IsCatCoproduct : IsCatCoproduct x cat_coprod
+    := Build_IsCatProduct (A:=A^op) x cat_coprod cat_in cat_coprod_rec
         cat_coprod_beta_in cat_coprod_eta_in.
 
   (** A convenience wrapper for building coproducts. *)
-  Definition Build_Coproduct : Coproduct x
-    := Build_Coproduct' x cat_coprod Build_IsCoproduct.
+  Definition Build_CatCoproduct : CatCoproduct x
+    := Build_CatCoproduct' x cat_coprod Build_IsCatCoproduct.
 
 End CoproductConstructors.
 
 Section Lemmata.
   Context {A : Type} `{Is1Cat A} {I : Type} {x : I -> A} (cat_coprod : A)
-    `{!IsCoproduct x cat_coprod}.
+    `{!IsCatCoproduct x cat_coprod}.
 
   Definition cate_cat_coprod_rec_inv {z : A}
     : yon_0gpd z cat_coprod $<~> prod_0gpd I (fun i => yon_0gpd z (x i))
@@ -121,29 +120,29 @@ End Lemmata.
 Section InducedFromEquiv.
 
   Context {A : Type} `{HasEquivs A} {I : Type} {x : I -> A}
-    (cat_coprod : A) `{!IsCoproduct x cat_coprod}
+    (cat_coprod : A) `{!IsCatCoproduct x cat_coprod}
     (y : A) (f : cat_coprod $<~> y).
 
   (** A categorical equivalence out of a coproduct induces a coproduct structure on the codomain. *)
-  Local Instance cat_coprod_coprod_equiv : IsCoproduct x y
-    := cat_prod_equiv_prod (A:=A^op) (x:=x) cat_coprod _ f.
+  Local Instance iscatcoproduct_equiv_iscatcoproduct : IsCatCoproduct x y
+    := iscatproduct_equiv_iscatproduct (A:=A^op) (x:=x) cat_coprod _ f.
 
-  (** The induced inclusion is given by the equivalence. *)
-  Definition cat_in_comp (i : I)
+  (** The induced inclusion is given by composing with the equivalence. *)
+  Definition iscatcoproduct_equiv_iscatcoproduct_in_comp (i : I)
     : cat_in i $== f $o cat_in i
-    := cat_pr_comp cat_coprod y _ i.
+    := iscatproduct_equiv_iscatproduct_pr_comp cat_coprod y _ i.
 
-  (** The induced recursion is given by the equivalence. *)
-  Definition cat_coprod_rec_comp {z : A} (D : forall i, x i $-> z)
+  (** The induced recursion composed with the equivalence is the original corecursion. *)
+  Definition iscatcoproduct_equiv_iscatcoproduct_rec_comp {z : A} (D : forall i, x i $-> z)
     : cat_coprod_rec y D $o f $== cat_coprod_rec cat_coprod D
-    := cat_prod_corec_comp (A:=A^op) (he:=hasequivs_op) cat_coprod y f D.
+    := iscatproduct_equiv_iscatproduct_corec_comp (A:=A^op) (he:=hasequivs_op) cat_coprod y f D.
 
 End InducedFromEquiv.
 
 (** *** Codiagonal / fold map out of the coproduct of a constant family *)
 
 Definition cat_coprod_codiag {A : Type} {I : Type} (x : A) (cat_coprod : A)
-  `{IsCoproduct _ I (fun _ => x) cat_coprod}
+  `{IsCatCoproduct _ I (fun _ => x) cat_coprod}
   : cat_coprod $-> x
   := cat_prod_diag (A:=A^op) x cat_coprod.
 
@@ -151,16 +150,16 @@ Definition cat_coprod_codiag {A : Type} {I : Type} (x : A) (cat_coprod : A)
 
 (** [I]-indexed coproducts are unique no matter how they are constructed. *)
 Definition cate_cat_coprod {A : Type} `{HasEquivs A} {I J : Type} (ie : I <~> J)
-  (x : I -> A) (coprod_x : A) `{!IsCoproduct x coprod_x}
-  (y : J -> A) (coprod_y : A) `{!IsCoproduct y coprod_y}
+  (x : I -> A) (coprod_x : A) `{!IsCatCoproduct x coprod_x}
+  (y : J -> A) (coprod_y : A) `{!IsCatCoproduct y coprod_y}
   (e : forall (i : I), y (ie i) $<~> x i)
   : coprod_y $<~> coprod_x
   := cate_cat_prod (A:=A^op) ie x coprod_x y coprod_y e.
 
 (** [I]-indexed coproducts are unique. *)
 Definition cat_coprod_unique {A : Type} `{HasEquivs A} {I : Type}
-  (x : I -> A) (coprod_x : A) `{!IsCoproduct x coprod_x}
-  (y : I -> A) (coprod_y : A) `{!IsCoproduct y coprod_y}
+  (x : I -> A) (coprod_x : A) `{!IsCatCoproduct x coprod_x}
+  (y : I -> A) (coprod_y : A) `{!IsCatCoproduct y coprod_y}
   (e : forall i : I, x i $<~> y i)
   : coprod_x $<~> coprod_y
   := cate_cat_coprod 1 y _ x _ e.
@@ -168,16 +167,34 @@ Definition cat_coprod_unique {A : Type} `{HasEquivs A} {I : Type}
 (** *** Existence of coproducts *)
 
 Class HasCoproducts (A : Type) `{Is1Cat A} (I : Type)
-  := has_coproducts :: forall x : I -> A, Coproduct x.
+  := has_coproducts :: forall x : I -> A, CatCoproduct x.
 
 Class HasAllCoproducts (A : Type) `{Is1Cat A}
   := has_all_coproducts :: forall I : Type, HasCoproducts A I.
 
-(** *** Coproduct functor *)
+Instance hascoproducts_op_hasproducts {A I : Type}
+  `{hp : HasProducts A I}
+  : HasCoproducts A^op I
+  := hp.
 
-Local Instance hasproductsop_hascoproducts {A I : Type} `{HasCoproducts A I}
+Definition hascoproducts_hasproducts_op {A I : Type}
+  `{Is1Cat A, hp : !HasProducts A^op I}
+  : HasCoproducts A I
+  := hp.
+Hint Immediate hascoproducts_hasproducts_op : typeclass_instances.
+
+Instance hasproducts_op_hascoproducts {A I : Type}
+  `{hc : HasCoproducts A I}
   : HasProducts A^op I
-  := fun x : I -> A^op => has_coproducts (A:=A) x.
+  := hc.
+
+Definition hasproducts_hascoproducts_op {A I : Type}
+  `{Is1Cat A, hc : !HasCoproducts A^op I}
+  : HasProducts A I
+  := hc.
+Hint Immediate hasproducts_hascoproducts_op : typeclass_instances.
+
+(** *** Coproduct functor *)
 
 Instance is0functor_cat_coprod (A : Type) (I : Type) `{IsGraph I}
   `{HasCoproducts A I}
@@ -200,31 +217,31 @@ Defined.
 (** *** Categories with specific kinds of coproducts *)
 
 Definition isinitial_coprod_empty {A : Type} `{Is1Cat A} {x : Empty -> A}
-  {coprod_empty : A} {coprod : IsCoproduct x coprod_empty}
+  {coprod_empty : A} {iscatcoprod : IsCatCoproduct x coprod_empty}
   : IsInitial coprod_empty
-  := isterminal_prod_empty (A:=A^op) (isprod:=coprod).
+  := isterminal_prod_empty (A:=A^op) (iscatprod:=iscatcoprod).
 
 (** ** Binary coproducts *)
 
-Class IsBinaryCoproduct {A : Type} `{Is1Cat A} (x y : A) (cat_bincoprod : A)
-  := is_binary_coproduct :: IsBinaryProduct (A:=A^op) x y cat_bincoprod.
+Class IsCatBinaryCoproduct {A : Type} `{Is1Cat A} (x y : A) (cat_bincoprod : A)
+  := iscatbinarycoproduct :: IsCatBinaryProduct (A:=A^op) x y cat_bincoprod.
 
-Instance isbincoprod_iscoprod {A : Type} `{Is1Cat A} (x y : A)
-  (cat_bincoprod : A) `{!IsBinaryCoproduct x y cat_bincoprod}
-  : IsCoproduct (Bool_rec _ x y) cat_bincoprod
-  := is_binary_product.
+Instance iscatcoproduct_iscatbinarycoproduct {A : Type} `{Is1Cat A} (x y : A)
+  (cat_bincoprod : A) `{!IsCatBinaryCoproduct x y cat_bincoprod}
+  : IsCatCoproduct (Bool_rec _ x y) cat_bincoprod
+  := iscatbinaryproduct.
 
-Class BinaryCoproduct {A : Type} `{Is1Cat A} (x y : A)
-  := binary_coproduct :: BinaryProduct (A:=A^op) x y.
+Class CatBinaryCoproduct {A : Type} `{Is1Cat A} (x y : A)
+  := catbinarycoproduct :: CatBinaryProduct (A:=A^op) x y.
 
-Instance isbinarycoproduct_binarycoproduct {A : Type} `{Is1Cat A}
-  (x y : A) {coprod : BinaryCoproduct x y}
-  : IsBinaryCoproduct x y coprod.(cat_prod _)
+Instance iscatbinarycoproduct_catbinarycoproduct {A : Type} `{Is1Cat A}
+  (x y : A) {catbincoprod : CatBinaryCoproduct x y}
+  : IsCatBinaryCoproduct x y catbincoprod.(cat_prod _)
   := cat_isprod _.
 
 (** A category with binary coproducts is a category with a binary coproduct for each pair of objects. *)
 Class HasBinaryCoproducts (A : Type) `{Is1Cat A}
-  := has_binary_coproducts :: forall x y : A, BinaryCoproduct x y.
+  := has_binary_coproducts :: forall x y : A, CatBinaryCoproduct x y.
 
 Instance hasbinarycoproducts_hascoproductsbool {A : Type}
   `{HasCoproducts A Bool}
@@ -234,41 +251,41 @@ Instance hasbinarycoproducts_hascoproductsbool {A : Type}
 Section BinaryCoproducts.
 
   Context {A : Type} `{Is1Cat A} {x y : A}
-    (cat_bincoprod : A) {isbincoprod : IsBinaryCoproduct x y cat_bincoprod}.
+    (cat_bincoprod : A) {iscatbincoprod : IsCatBinaryCoproduct x y cat_bincoprod}.
 
   Definition cat_inl : x $-> cat_bincoprod
-    := cat_pr1 cat_bincoprod (isbinprod:=isbincoprod).
+    := cat_pr1 cat_bincoprod (iscatbinprod:=iscatbincoprod).
 
   Definition cat_inr : y $-> cat_bincoprod
-    := cat_pr2 cat_bincoprod (isbinprod:=isbincoprod).
+    := cat_pr2 cat_bincoprod (iscatbinprod:=iscatbincoprod).
 
   Definition cat_bincoprod_rec {z : A} (f : x $-> z) (g : y $-> z)
     : cat_bincoprod $-> z
-    := cat_binprod_corec (isbinprod:=isbincoprod) cat_bincoprod f g.
+    := cat_binprod_corec (iscatbinprod:=iscatbincoprod) cat_bincoprod f g.
 
   Definition cat_bincoprod_beta_inl {z : A} (f : x $-> z) (g : y $-> z)
     : cat_bincoprod_rec f g $o cat_inl $== f
-    := cat_binprod_beta_pr1 (isbinprod:=isbincoprod) cat_bincoprod f g.
+    := cat_binprod_beta_pr1 (iscatbinprod:=iscatbincoprod) cat_bincoprod f g.
 
   Definition cat_bincoprod_beta_inr {z : A} (f : x $-> z) (g : y $-> z)
     : cat_bincoprod_rec f g $o cat_inr $== g
-    := cat_binprod_beta_pr2 (isbinprod:=isbincoprod) cat_bincoprod f g.
+    := cat_binprod_beta_pr2 (iscatbinprod:=iscatbincoprod) cat_bincoprod f g.
 
   Definition cat_bincoprod_eta {z : A} (f : cat_bincoprod $-> z)
     : cat_bincoprod_rec (f $o cat_inl) (f $o cat_inr) $== f
-    := cat_binprod_eta (isbinprod:=isbincoprod) cat_bincoprod f.
+    := cat_binprod_eta (iscatbinprod:=iscatbincoprod) cat_bincoprod f.
 
   Definition cat_bincoprod_eta_in {z : A} {f g : cat_bincoprod $-> z}
     : f $o cat_inl $== g $o cat_inl
       -> f $o cat_inr $== g $o cat_inr
       -> f $== g
-    := cat_binprod_eta_pr (isbinprod:=isbincoprod) cat_bincoprod f g.
+    := cat_binprod_eta_pr (iscatbinprod:=iscatbincoprod) cat_bincoprod f g.
 
   Definition cat_bincoprod_rec_eta {z : A} {f f' : x $-> z} {g g' : y $-> z}
     : f $== f'
       -> g $== g'
       -> cat_bincoprod_rec f g $== cat_bincoprod_rec f' g'
-    := cat_binprod_corec_eta (isbinprod:=isbincoprod) cat_bincoprod f f' g g'.
+    := cat_binprod_corec_eta (iscatbinprod:=iscatbincoprod) cat_bincoprod f f' g g'.
 
 End BinaryCoproducts.
 
@@ -284,9 +301,9 @@ Section BinaryCoproductConstructors.
     (cat_bincoprod_eta_in : forall (z : A) (f g : cat_bincoprod $-> z),
       f $o cat_inl $== g $o cat_inl -> f $o cat_inr $== g $o cat_inr -> f $== g).
 
-  (** A convenience wrapper for building [IsBinaryCoproduct]. *)
-  Definition Build_IsBinaryCoproduct : IsBinaryCoproduct x y cat_bincoprod
-    := Build_IsBinaryProduct
+  (** A convenience wrapper for building [IsCatBinaryCoproduct]. *)
+  Definition Build_IsCatBinaryCoproduct : IsCatBinaryCoproduct x y cat_bincoprod
+    := Build_IsCatBinaryProduct
         (cat_bincoprod : A^op)
         cat_inl
         cat_inr
@@ -296,17 +313,17 @@ Section BinaryCoproductConstructors.
         cat_bincoprod_eta_in.
 
   (** A convenience wrapper for building binary coproducts. *)
-  Definition Build_BinaryCoproduct : BinaryCoproduct x y
-    := Build_Coproduct' _ cat_bincoprod Build_IsBinaryCoproduct.
+  Definition Build_CatBinaryCoproduct : CatBinaryCoproduct x y
+    := Build_CatCoproduct' _ cat_bincoprod Build_IsCatBinaryCoproduct.
 
 End BinaryCoproductConstructors.
 
 Definition cat_bincoprod {A: Type} `{HasBinaryCoproducts A} (x y : A) : A
-  := cat_coprod (Bool_rec _ x y) (coproduct:=has_binary_coproducts x y).
+  := cat_coprod (Bool_rec _ x y) (catcoproduct:=has_binary_coproducts x y).
 
 Instance cat_isbincoprod {A: Type} `{HasBinaryCoproducts A} (x y : A)
-  : IsBinaryCoproduct x y (cat_bincoprod x y)
-  := cat_iscoprod (Bool_rec _ x y) (coproduct:=has_binary_coproducts x y).
+  : IsCatBinaryCoproduct x y (cat_bincoprod x y)
+  := cat_iscoprod (Bool_rec _ x y) (catcoproduct:=has_binary_coproducts x y).
 
 (** From binary coproducts, all [Bool]-shaped coproducts can be constructed. This should not be an instance to avoid a cycle with [hasbinarycoproducts_hascoproductsbool]. *)
 Definition hascoproductsbool_hasbinarycoproducts {A : Type}
@@ -338,18 +355,18 @@ Defined.
 
 (** *** Products and coproducts in the opposite category *)
 
-Instance iscoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
-  (cat_prod : A) {isprod : IsProduct x cat_prod}
-  : IsCoproduct (A:=A^op) x cat_prod
-  := isprod.
+Instance iscatcoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
+  (cat_prod : A) {iscatprod : IsCatProduct x cat_prod}
+  : IsCatCoproduct (A:=A^op) x cat_prod
+  := iscatprod.
 
-Instance coproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
-  {prod : Product x}
-  : Coproduct (A:=A^op) x
-  := prod.
+Instance catcoproduct_op {A I : Type} `{Is1Cat A} (x : I -> A)
+  {catprod : CatProduct x}
+  : CatCoproduct (A:=A^op) x
+  := catprod.
 
 Instance hasbinarycoproducts_op_hasbinaryproducts {A : Type}
-  `{Is1Cat A, hbp : !HasBinaryProducts A}
+  `{hbp : HasBinaryProducts A}
   : HasBinaryCoproducts A^op
   := hbp.
 
@@ -360,7 +377,7 @@ Definition hasbinarycoproducts_hasbinaryproducts_op {A : Type}
 Hint Immediate hasbinarycoproducts_hasbinaryproducts_op : typeclass_instances.
 
 Instance hasbinaryproducts_op_hasbinarycoproducts {A : Type}
-  `{Is1Cat A, hbc : !HasBinaryCoproducts A}
+  `{hbc : HasBinaryCoproducts A}
   : HasBinaryProducts A^op
   := hbc.
 
@@ -399,9 +416,9 @@ Definition cat_bincoprod_fmap11_rec {A : Type}
 (** *** Codiagonal *)
 
 Definition cat_bincoprod_codiag {A : Type} `{Is1Cat A} (x : A)
-  (cat_bincoprod : A) {isbincoprod : IsBinaryCoproduct x x cat_bincoprod}
+  (cat_bincoprod : A) {iscatbincoprod : IsCatBinaryCoproduct x x cat_bincoprod}
   : cat_bincoprod $-> x
-  := cat_binprod_diag (isbinprod:=isbincoprod) x cat_bincoprod.
+  := cat_binprod_diag (iscatbinprod:=iscatbincoprod) x cat_bincoprod.
 
 Definition cat_bincoprod_fmap11_codiag {A : Type}
   `{HasBinaryCoproducts A} {x y : A} (f : x $-> y)
@@ -481,7 +498,7 @@ Defined.
 Instance hasallcoproducts_type : HasAllCoproducts Type.
 Proof.
   intros I x.
-  snapply Build_Coproduct.
+  snapply Build_CatCoproduct.
   - exact (sig (fun i : I => x i)).
   - exact (exist x).
   - intros A f [i xi].
@@ -512,7 +529,7 @@ Defined.
 Definition cat_coprod_prod {A : Type} `{Is1Cat A, !IsPointedCat A}
   {I : Type} `{DecidablePaths I}
   (x : I -> A) (cat_coprod cat_prod : A)
-  `{!IsCoproduct x cat_coprod, !IsProduct x cat_prod}
+  `{!IsCatCoproduct x cat_coprod, !IsCatProduct x cat_prod}
   : cat_coprod $-> cat_prod.
   Proof.
   rapply cat_coprod_rec.
@@ -524,10 +541,10 @@ Defined.
 
 Definition cat_bincoprod_binprod {A : Type} `{Is1Cat A, !IsPointedCat A}
   (x y cat_bincoprod cat_binprod: A)
-  `{!IsBinaryCoproduct x y cat_bincoprod, !IsBinaryProduct x y cat_binprod}
+  `{!IsCatBinaryCoproduct x y cat_bincoprod, !IsCatBinaryProduct x y cat_binprod}
   : cat_bincoprod $-> cat_binprod.
 Proof.
   napply cat_coprod_prod.
   1,2,4: exact _.
-  rapply is_binary_coproduct.
+  rapply iscatbinarycoproduct.
 Defined.

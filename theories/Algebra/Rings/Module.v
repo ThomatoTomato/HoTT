@@ -668,7 +668,7 @@ Instance hasbinaryproducts_leftmodule {R : Ring}
   : HasBinaryProducts (LeftModule R).
 Proof.
   intros M N.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (lm_prod M N).
   - exact lm_prod_fst.
   - exact lm_prod_snd.

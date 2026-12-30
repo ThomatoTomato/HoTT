@@ -785,7 +785,7 @@ Defined.
 Instance hasbinarycoproducts : HasBinaryCoproducts Group.
 Proof.
   intros G H.
-  snapply Build_BinaryCoproduct.
+  snapply Build_CatBinaryCoproduct.
   - exact (FreeProduct G H).
   - exact freeproduct_inl.
   - exact freeproduct_inr.

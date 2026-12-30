@@ -464,7 +464,7 @@ Defined.
 Instance hasbinaryproducts_ring : HasBinaryProducts Ring.
 Proof.
   intros R S.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (R × S).
   - exact ring_product_fst.
   - exact ring_product_snd.

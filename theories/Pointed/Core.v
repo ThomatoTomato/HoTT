@@ -727,7 +727,7 @@ Defined.
 Instance hasbinaryproducts_ptype : HasBinaryProducts pType.
 Proof.
   intros X Y.
-  snapply Build_BinaryProduct.
+  snapply Build_CatBinaryProduct.
   - exact (X * Y).
   - exact pfst.
   - exact psnd.
@@ -749,7 +749,7 @@ Defined.
 Instance hasallproducts_ptype `{Funext} : HasAllProducts pType.
 Proof.
   intros I x.
-  snapply Build_Product.
+  snapply Build_CatProduct.
   - exact (pproduct x).
   - exact pproduct_proj. 
   - exact (pproduct_corec x).
